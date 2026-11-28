@@ -13,7 +13,7 @@ trap 'exit 143' TERM
 trap 'exit 130' INT
 
 gunicorn --workers 1 --threads 2 --bind 127.0.0.1:5000 \
-    --worker-tmp-dir /tmp --preload 'api_modelo:crear_app()' &
+    --worker-tmp-dir /tmp --no-control-socket --preload 'api_modelo:crear_app()' &
 api_pid=$!
 
 java -Xms32m -Xmx176m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 \
