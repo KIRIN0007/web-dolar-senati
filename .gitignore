@@ -1,0 +1,12 @@
+**/target/
+**/__pycache__/
+**/.venv/
+*.class
+*.jar
+*.joblib
+*.pyc
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

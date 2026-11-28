@@ -1,0 +1,148 @@
+
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de soles a dólares | SENATI</title>
+  <link rel="stylesheet" th:href="@{/css/dolar.css}">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera-contenido">
+      <img th:src="@{/img/logo.webp}" class="logo" alt="SENATI">
+      <div class="curso">
+        <strong>Artificial Intelligence with Machine Learning in Java (Oracle)</strong>
+        <span>PIAD-428 · Tarea 09 · HT-02</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor pagina">
+    <div class="introduccion">
+      <div>
+        <h1>Conversor de soles<br class="salto-titulo"> a dólares</h1>
+        <p>Practica la recursividad en Java al convertir una lista de montos y reunir sus subtotales.</p>
+      </div>
+      <aside class="tipo-cambio" aria-label="Tipo de cambio de práctica">
+        <span>Tipo de cambio simulado</span>
+        <strong>S/ 3,75 <small>por US$ 1</small></strong>
+        <span>Datos ficticios para la práctica.</span>
+      </aside>
+    </div>
+
+    <nav class="modos" aria-label="Modo de conversión">
+      <a th:href="@{/dolar}" th:classappend="${!esLote} ? 'activo'"
+         th:attr="aria-current=${!esLote} ? 'page' : null">Monto individual</a>
+      <a th:href="@{/dolar(modo='lote')}" th:classappend="${esLote} ? 'activo'"
+         th:attr="aria-current=${esLote} ? 'page' : null">Conversión por lotes</a>
+    </nav>
+
+    <div class="paneles">
+      <section class="tarjeta entrada" aria-labelledby="titulo-entrada">
+        <div th:if="${!esLote}">
+          <h2 id="titulo-entrada">Monto en soles</h2>
+          <form th:action="@{/dolar}" method="post">
+            <label for="soles">Soles (PEN)</label>
+            <div class="campo-prefijo">
+              <span aria-hidden="true">S/</span>
+              <input id="soles" name="soles" type="text" inputmode="decimal" maxlength="40"
+                     placeholder="150,00" th:value="${soles}" aria-describedby="ayuda-monto" required>
+            </div>
+            <p id="ayuda-monto" class="ayuda">Usa coma o punto para los decimales.</p>
+            <button type="submit">Convertir a dólares</button>
+          </form>
+        </div>
+
+        <div th:if="${esLote}">
+          <h2 id="titulo-entrada">Montos del lote</h2>
+          <form th:action="@{/dolar/lote}" method="post">
+            <label for="montos">Montos en soles (PEN)</label>
+            <textarea id="montos" name="montos" rows="6" maxlength="800"
+                      placeholder="75&#10;150&#10;225&#10;300" aria-describedby="ayuda-lote"
+                      th:text="${montos}"></textarea>
+            <p id="ayuda-lote" class="ayuda">Un monto por línea, hasta 20. Usa coma o punto para los decimales.</p>
+            <button type="submit">Convertir lote</button>
+            <a class="ejemplo" th:href="@{/dolar(modo='lote',ejemplo=true)}">Cargar ejemplo</a>
+          </form>
+        </div>
+        <p class="mensaje error" th:if="${error != null}" th:text="${error}" role="alert"></p>
+      </section>
+
+      <section class="tarjeta resultados" aria-labelledby="titulo-resultado">
+        <h2 id="titulo-resultado">Resultado de la conversión</h2>
+        <div class="estado-inicial" th:if="${dolares == null and lote == null}">
+          <strong th:text="${esLote} ? 'Esperando un lote' : 'Esperando un monto'">Esperando un monto</strong>
+          <p th:if="${esLote}">Aquí verás el detalle por monto, los totales y cómo se dividió el lote.</p>
+          <p th:unless="${esLote}">Ingresa un monto en soles para ver su equivalente en dólares.</p>
+        </div>
+
+        <div class="resumen" th:if="${dolares != null}">
+          <div class="total">
+            <span>Importe en soles</span>
+            <strong>S/ <b th:text="${#numbers.formatDecimal(resultadoSoles, 1, 'POINT', 2, 'COMMA')}">150,00</b></strong>
+          </div>
+          <div class="total total-destacado">
+            <span>Equivalente en dólares</span>
+            <strong>US$ <b th:text="${#numbers.formatDecimal(dolares, 1, 'POINT', 2, 'COMMA')}">40,00</b></strong>
+          </div>
+        </div>
+
+        <div th:if="${lote != null}">
+          <p class="mensaje aviso" th:if="${aviso != null}" th:text="${aviso}" role="status"></p>
+          <div class="resumen">
+            <div class="total">
+              <span>Total en soles</span>
+              <strong>S/ <b th:text="${#numbers.formatDecimal(lote.totalSoles, 1, 'POINT', 2, 'COMMA')}">750,00</b></strong>
+            </div>
+            <div class="total total-destacado">
+              <span>Total en dólares</span>
+              <strong>US$ <b th:text="${#numbers.formatDecimal(lote.totalDolares, 1, 'POINT', 2, 'COMMA')}">200,00</b></strong>
+            </div>
+          </div>
+
+          <div class="tabla-responsive" th:unless="${#lists.isEmpty(lote.filas)}">
+            <table class="conversiones">
+              <caption>Detalle por monto</caption>
+              <thead>
+                <tr><th scope="col">N.º</th><th scope="col">Soles (S/)</th><th scope="col">Dólares (US$)</th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="fila : ${lote.filas}">
+                  <th scope="row" th:text="${fila.numero}">1</th>
+                  <td th:text="${#numbers.formatDecimal(fila.soles, 1, 'POINT', 2, 'COMMA')}">75,00</td>
+                  <td th:text="${#numbers.formatDecimal(fila.dolares, 1, 'POINT', 2, 'COMMA')}">20,00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="traza">
+            <summary>Ver traza de la recursividad</summary>
+            <p>La sangría indica la profundidad de la llamada. Cada grupo devuelve la suma de sus dos partes.</p>
+            <div class="tabla-responsive">
+              <table class="pasos">
+                <caption class="solo-lectores">Rangos, operaciones y subtotales de la recursividad</caption>
+                <thead>
+                  <tr><th scope="col">Rango y operación</th><th scope="col">Soles (S/)</th><th scope="col">Dólares (US$)</th></tr>
+                </thead>
+                <tbody>
+                  <tr th:each="paso : ${lote.traza}">
+                    <th scope="row" th:classappend="|nivel-${paso.nivel}|">
+                      <span th:text="${paso.rango}">Montos 1 a 4</span>
+                      <small th:text="${paso.operacion}">Suma de dos subtotales</small>
+                    </th>
+                    <td th:text="${#numbers.formatDecimal(paso.soles, 1, 'POINT', 2, 'COMMA')}">750,00</td>
+                    <td th:text="${#numbers.formatDecimal(paso.dolares, 1, 'POINT', 2, 'COMMA')}">200,00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+    <footer class="pie">Seminario de Complementación Práctica I <span aria-hidden="true">·</span> Java y regresión lineal</footer>
+  </main>
+</body>
+</html>

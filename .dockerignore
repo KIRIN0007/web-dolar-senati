@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+**/target
+**/__pycache__
+**/.venv
+**/*.jar
+**/*.joblib
+**/*.log
